@@ -52,9 +52,9 @@ test('search by name or code, filter rewards and page through the directory', as
   await page.getByRole('button', { name: 'Página siguiente' }).click();
   await page.getByText('BRU-012', { exact: true }).first().waitFor();
   await search.fill('lucia perez');
-  await profile(page).getByText('Lucía Pérez').waitFor();
+  await profile(page).getByRole('heading', { name: 'Lucía Pérez' }).waitFor();
   await search.fill('bru-004');
-  await profile(page).getByText('Daniel Martín').waitFor();
+  await profile(page).getByRole('heading', { name: 'Daniel Martín' }).waitFor();
   assert.ok(await profile(page).getByRole('button', { name: 'Canjear' }).isDisabled());
   await search.fill('no-existe');
   await page.getByText('Sin resultados', { exact: true }).waitFor();
@@ -67,7 +67,7 @@ test('search by name or code, filter rewards and page through the directory', as
 test('one stamp unlocks redemption, cancellation writes nothing, confirmation and history persist', async (t) => {
   const page = await openPanel(t);
   const detail = profile(page);
-  await detail.getByText('Ana García').waitFor();
+  await detail.getByRole('heading', { name: 'Ana García' }).waitFor();
   const redeem = detail.getByRole('button', { name: 'Canjear' });
   assert.ok(await redeem.isDisabled());
   await detail.getByRole('button', { name: 'Añadir sello' }).click();
@@ -91,7 +91,7 @@ test('one stamp unlocks redemption, cancellation writes nothing, confirmation an
   assert.equal(updated.rewardCycle, 2);
   assert.equal(updated.movements.length, 9);
   await page.reload();
-  await profile(page).getByText('Ana García').waitFor();
+  await profile(page).getByRole('heading', { name: 'Ana García' }).waitFor();
   assert.ok(await redeem.isDisabled());
   await detail.getByRole('button', { name: /Ver todo/ }).click();
   await page.getByRole('heading', { name: 'Historial', exact: true }).waitFor();
@@ -131,6 +131,9 @@ test('a pending stamp blocks a duplicate click and an interrupted request is nev
   await page.route('**/stamps', async (route) => {
     requests++;
     await gate;
+    // The server commits the stamp, but the client never receives the response.
+    const recorded = await route.fetch();
+    assert.equal(recorded.status(), 201);
     await route.abort();
   });
   const button = profile(page).getByRole('button', { name: 'Añadir sello' });
@@ -142,18 +145,22 @@ test('a pending stamp blocks a duplicate click and an interrupted request is nev
   } finally {
     release();
   }
-  await page.getByRole('alert').waitFor();
+  await page
+    .getByRole('alert')
+    .getByText(/No se pudo confirmar/)
+    .waitFor();
   assert.equal(requests, 1);
-  assert.equal((await storedCard('BRU-004')).stampBalance, 0);
+  assert.equal((await storedCard('BRU-004')).stampBalance, 1);
+  await profile(page).getByText('1 de 8 sellos').waitFor();
 });
 
 test('switching shops clears customer data, history and filters, including after reload', async (t) => {
   const page = await openPanel(t);
   await page.getByRole('searchbox', { name: 'Buscar clientes' }).fill('BRU-003');
   await page.getByLabel('Negocio', { exact: true }).selectOption({ label: 'Studio Ámbar' });
-  await profile(page).getByText('Laura Sánchez').waitFor();
+  await profile(page).getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
   await page.reload();
-  await profile(page).getByText('Corte gratis').waitFor();
+  await profile(page).getByRole('heading', { name: 'Corte gratis' }).waitFor();
   assert.equal(await page.getByText(/BRU-/).count(), 0);
   await page.getByRole('button', { name: 'Historial', exact: true }).click();
   await page.getByRole('heading', { name: 'Historial' }).waitFor();
@@ -161,6 +168,30 @@ test('switching shops clears customer data, history and filters, including after
   await page.getByText('Recompensa canjeada', { exact: true }).first().waitFor();
   assert.equal(await page.getByText('Sello añadido', { exact: true }).count(), 0);
   assert.equal(await page.getByText(/BRU-/).count(), 0);
+});
+
+test('after expiry the merchant reopens the same shop without repeating the action', async (t) => {
+  const page = await openPanel(t);
+  await page.getByLabel('Negocio', { exact: true }).selectOption({ label: 'Studio Ámbar' });
+  await profile(page).getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
+  await page.context().clearCookies();
+  await profile(page).getByRole('button', { name: 'Añadir sello' }).click();
+  await page.getByRole('alert').waitFor();
+  await page.getByRole('button', { name: 'Volver al panel' }).click();
+  await profile(page).getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
+  await profile(page).getByText('4 de 5 sellos').waitFor();
+});
+
+test('the stamp card stays inside its panel on narrow screens', async (t) => {
+  const page = await openPanel(t, 1024);
+  await page.getByText('Marcos Ruiz', { exact: true }).first().click();
+  for (const width of [1024, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const fits = await profile(page).evaluate(
+      (element) => element.scrollWidth <= element.clientWidth,
+    );
+    assert.ok(fits, `Card is clipped at ${width}px`);
+  }
 });
 
 test('on a phone the directory opens a single card and returns without horizontal scrolling', async (t) => {
