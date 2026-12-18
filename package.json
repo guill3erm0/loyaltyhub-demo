@@ -10,7 +10,8 @@
   "scripts": {
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --import tsx --test \"test/unit/*.test.ts\"",
-    "test:integration": "tsx scripts/test.ts && npm run test:api",
+    "test:integration": "npm run test:postgres && npm run test:api",
+    "test:postgres": "tsx scripts/test.ts",
     "test:api": "npm run build && tsx scripts/test.ts test/api/routes.test.ts",
     "test:db": "tsx scripts/test.ts test/integrity.test.ts",
     "test:seed": "tsx scripts/test.ts test/seed.test.ts",

@@ -27,5 +27,6 @@ jobs:
       - run: npm run db:setup
       - run: npm run db:validate
       - run: npm run check
-      - run: npm run test:integration
-      - run: npm run build
+      - run: npm run test:postgres
+      - name: Build Next.js and test HTTP routes against PostgreSQL
+        run: npm run test:api
