@@ -8,7 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
-    "test": "tsx scripts/test.ts",
+    "test": "npm run test:unit && npm run test:integration",
+    "test:unit": "node --import tsx --test \"test/unit/*.test.ts\"",
+    "test:integration": "tsx scripts/test.ts",
     "test:db": "tsx scripts/test.ts test/integrity.test.ts",
     "test:seed": "tsx scripts/test.ts test/seed.test.ts",
     "db:start": "tsx scripts/local-db.ts start",
