@@ -51,6 +51,7 @@
   background: var(--accent);
 }
 .card-link {
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -199,7 +200,7 @@
     display: none;
   }
 }
-@media (max-width: 1020px) {
+@media (max-width: 1120px) {
   .demo-label {
     display: none;
   }
@@ -216,7 +217,7 @@
     font-size: 14px;
   }
 }
-@media (max-width: 780px) {
+@media (max-width: 840px) {
   .header-inner {
     flex-wrap: wrap;
     padding-top: 16px;

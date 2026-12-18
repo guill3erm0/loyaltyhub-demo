@@ -77,6 +77,20 @@ test('switching shops and reloading keep only the salon card', async (t) => {
   assert.equal(await page.getByText(/BRU-001|Ana García|Café gratis/).count(), 0);
 });
 
+test('the preview link fits on one line on mobile and tablet headers', async (t) => {
+  const page = await visit(t, '/');
+  const link = page.getByRole('link', { name: 'Ver como cliente' });
+  await link.waitFor();
+  for (const width of [320, 375, 780, 800, 860, 1024, 1130, 1366]) {
+    await page.setViewportSize({ width, height: 800 });
+    const fits = await link.evaluate(
+      (item) => item.clientHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight)),
+    );
+    assert.ok(fits, `Preview link wraps at ${width}px`);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  }
+});
+
 test('navigation from the salon dashboard and back restores its merchant session', async (t) => {
   const page = await visit(t, '/');
   await page.getByLabel('Negocio', { exact: true }).selectOption({ label: 'Studio Ámbar' });
@@ -122,6 +136,7 @@ test('the display code can be copied and fits a narrow mobile viewport', async (
   await expectText(page, 'BRU-001');
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Copiar código' }).click();
+  await page.getByText('Código copiado').waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), 'BRU-001');
   for (const width of [320, 375, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
