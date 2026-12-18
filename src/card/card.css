@@ -1,0 +1,401 @@
+.card-page {
+  --pass-paper: #f6f5f0;
+  background: var(--pass-paper);
+  min-height: 100dvh;
+}
+.pass-wrap {
+  width: min(464px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(24px, 4.2vh, 50px) 0 30px;
+}
+.pass-heading,
+.pass-identity span,
+.refresh,
+.pass-reward,
+.merchant-link,
+.code-value {
+  display: flex;
+  align-items: center;
+}
+.pass-heading {
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.pass-heading h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  font-weight: 735;
+  letter-spacing: -1.45px;
+}
+.refresh {
+  color: #515a54;
+  border: 1px solid #dfe1da;
+  font-size: 14px;
+  font-weight: 580;
+  border-radius: 12px;
+  gap: 8px;
+  background: white;
+  padding: 10px 14px;
+  box-shadow: 0 2px 3px #16261604;
+}
+.refresh:hover:not(:disabled) {
+  background: #fefaf5;
+  border-color: #c6c8c0;
+}
+.refresh:disabled {
+  opacity: 0.72;
+}
+.loyalty-pass {
+  --face: #123f35;
+  --stamp: #ffd28a;
+  --mark: #184234;
+  --illustration: url(/coffee.svg);
+  --art-width: 44%;
+  --columns: 4;
+  --gap: 15px;
+  position: relative;
+  border-radius: 26px;
+  overflow: hidden;
+  background: white;
+  box-shadow:
+    0 0 0 1px #28361909,
+    0 3px 6px #19311d07,
+    0 14px 32px -10px #343b2521;
+}
+.salon-pass {
+  --face: #4b304c;
+  --stamp: #ffd0ad;
+  --mark: #50314e;
+  --illustration: url(/salon.svg);
+  --art-width: 42%;
+  --columns: 5;
+  --gap: 11px;
+}
+.pass-face {
+  isolation: isolate;
+  position: relative;
+  color: #fff9eb;
+  background: var(--face);
+  overflow: hidden;
+  padding: 33px 34px 32px;
+}
+.pass-face:before,
+.pass-face:after {
+  position: absolute;
+  content: '';
+  pointer-events: none;
+  z-index: -1;
+}
+.pass-face:before {
+  inset: 0;
+  background: repeating-radial-gradient(
+    ellipse at 116% -36%,
+    transparent 0 11px,
+    #fff9e70d 12px 13px,
+    transparent 13.5px 19px
+  );
+  mask-image: linear-gradient(115deg, transparent 0%, black 78%);
+}
+.pass-face:after {
+  inset: 7px 3% auto auto;
+  width: var(--art-width);
+  aspect-ratio: 1.35;
+  background: var(--illustration) no-repeat center / contain;
+}
+.pass-identity h2 {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -1.15px;
+  line-height: 1.17;
+}
+.pass-identity span {
+  gap: 6px;
+  color: #fffbefcf;
+  font-size: 15px;
+  font-weight: 470;
+  margin-top: 8px;
+}
+.pass-total {
+  margin: 30px 0 17px;
+  color: var(--stamp);
+  font-weight: 650;
+  font-size: 16px;
+  letter-spacing: -0.3px;
+}
+.pass-stamps {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  justify-items: center;
+  gap: var(--gap);
+}
+.pass-stamps > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 70px;
+  aspect-ratio: 1;
+  border: 1.8px dashed #fff8df75;
+  color: #f9f7e797;
+  background: #ffffff05;
+  border-radius: 50%;
+  font-size: 18px;
+  font-weight: 600;
+}
+.pass-stamps > span:last-child:not(.stamped) {
+  border-color: var(--stamp);
+  color: var(--stamp);
+}
+.pass-stamps .stamped {
+  color: var(--mark);
+  background: var(--stamp);
+  border: 0;
+  outline: 1.3px dashed #352e1c47;
+  outline-offset: -6px;
+}
+.pass-stamps svg {
+  width: 44%;
+  height: 44%;
+  stroke-width: 1.9;
+}
+.pass-stamps .stamped:last-child {
+  background: #ffad67;
+}
+.pass-reward {
+  gap: 13px;
+  padding: 24px 28px;
+}
+.reward-symbol {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: #ae481c;
+  background: #fff0df;
+}
+.pass-reward p {
+  font-size: 13px;
+  color: #656c66;
+  font-weight: 490;
+}
+.pass-reward h3 {
+  font-size: 20px;
+  font-weight: 710;
+  line-height: 1.25;
+  margin-top: 2px;
+  letter-spacing: -0.6px;
+}
+.reward-status {
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 640;
+  background: #f3f4ef;
+  border-radius: 16px;
+  padding: 6px 11px;
+  line-height: 1.35;
+  color: #585f56;
+  text-align: center;
+}
+.reward-status.unlocked {
+  background: #dff5e7;
+  color: #146647;
+}
+.pass-code {
+  position: relative;
+  text-align: center;
+  padding: 26px 26px 24px;
+  border-top: 2px dashed #e2e4de;
+}
+.pass-code:before,
+.pass-code:after {
+  content: '';
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  top: -14px;
+  background: var(--pass-paper);
+  box-shadow: inset 0 1px 4px #19281d1a;
+}
+.pass-code:before {
+  left: -13px;
+}
+.pass-code:after {
+  right: -13px;
+}
+.pass-code > svg {
+  margin: auto;
+  width: min(236px, 96%);
+  height: auto;
+}
+.code-value {
+  margin: 10px auto 4px;
+  width: max-content;
+  position: relative;
+}
+.code-value strong {
+  font-size: 19px;
+  letter-spacing: 3.3px;
+  font-weight: 710;
+  line-height: 1.4;
+  user-select: all;
+  font-variant-numeric: tabular-nums;
+}
+.code-value button {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  left: 100%;
+  color: #646d64;
+  border-radius: 11px;
+}
+.code-value button:hover {
+  background: #f5f5f1;
+  color: var(--ink);
+}
+.pass-code p {
+  color: #70766f;
+  font-size: 13px;
+}
+.merchant-link {
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 560;
+  width: max-content;
+  color: #616a62;
+  margin: 20px auto 0;
+  min-height: 42px;
+}
+.merchant-link:hover {
+  color: var(--accent);
+}
+.pass-placeholder {
+  min-height: 390px;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  color: var(--muted);
+  gap: 16px;
+  padding-inline: 30px;
+}
+@media (max-width: 780px) {
+  .card-page .header-inner {
+    min-height: 68px;
+    padding-block: 0;
+  }
+}
+@media (max-width: 500px) {
+  .pass-wrap {
+    padding-top: 25px;
+  }
+  .pass-heading {
+    margin-bottom: 17px;
+  }
+  .pass-heading h1 {
+    font-size: 28px;
+    letter-spacing: -1px;
+  }
+  .refresh {
+    font-size: 13px;
+    gap: 7px;
+    padding: 9px 12px;
+  }
+  .loyalty-pass {
+    --gap: 12px;
+    border-radius: 22px;
+  }
+  .salon-pass {
+    --gap: 8px;
+  }
+  .pass-face {
+    padding: 26px clamp(18px, 5.9vw, 28px) 25px;
+  }
+  .pass-identity h2 {
+    font-size: clamp(22px, 6.45vw, 28px);
+    letter-spacing: -0.9px;
+  }
+  .pass-identity span {
+    font-size: 14px;
+    margin-top: 6px;
+  }
+  .pass-total {
+    font-size: 15px;
+    margin-block: 23px 15px;
+  }
+  .pass-reward {
+    gap: 10px;
+    padding: 21px 19px;
+  }
+  .reward-symbol {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+  }
+  .reward-symbol svg {
+    width: 19px;
+  }
+  .pass-reward p {
+    font-size: 12px;
+  }
+  .pass-reward h3 {
+    font-size: 18px;
+  }
+  .reward-status {
+    font-size: 12px;
+    max-width: 39%;
+    padding: 6px 9px;
+    border-radius: 13px;
+  }
+  .pass-code {
+    padding: 23px 20px;
+  }
+  .pass-code > svg {
+    width: min(224px, 94%);
+  }
+  .merchant-link {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 370px) {
+  .pass-reward {
+    padding: 18px;
+  }
+  .reward-symbol {
+    display: none;
+  }
+  .pass-stamps .stamped {
+    outline-offset: -4px;
+  }
+  .pass-identity h2 {
+    font-size: 21px;
+  }
+}
+@media (max-height: 810px) and (min-width: 501px) {
+  .pass-wrap {
+    padding-block: 20px 10px;
+  }
+  .pass-heading {
+    margin-bottom: 14px;
+  }
+  .pass-face {
+    padding-block: 23px;
+  }
+  .pass-total {
+    margin-block: 24px 12px;
+  }
+  .pass-reward {
+    padding-block: 17px;
+  }
+  .pass-code {
+    padding-block: 19px;
+  }
+  .merchant-link {
+    margin-top: 12px;
+  }
+}
