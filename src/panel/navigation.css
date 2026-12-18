@@ -50,6 +50,22 @@
   border-radius: 4px 4px 0 0;
   background: var(--accent);
 }
+.card-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #686e68;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.25px;
+}
+.card-link:hover {
+  color: var(--accent);
+}
+.card-link[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: default;
+}
 .merchant {
   margin-left: auto;
   gap: 24px;
@@ -183,7 +199,7 @@
     display: none;
   }
 }
-@media (max-width: 850px) {
+@media (max-width: 1020px) {
   .demo-label {
     display: none;
   }
@@ -192,7 +208,15 @@
     margin-left: 32px;
   }
 }
-@media (max-width: 720px) {
+@media (max-width: 850px) {
+  .topbar nav .card-link svg {
+    display: none;
+  }
+  .card-link {
+    font-size: 14px;
+  }
+}
+@media (max-width: 780px) {
   .header-inner {
     flex-wrap: wrap;
     padding-top: 16px;
@@ -217,6 +241,9 @@
     font-size: 14px;
     padding-inline: 4px;
     gap: 7px;
+  }
+  .card-link {
+    margin-left: auto;
   }
   .merchant-switch {
     font-size: 14px;
@@ -258,11 +285,23 @@
   }
 }
 @media (max-width: 480px) {
+  .topbar nav {
+    gap: 14px;
+  }
+  .topbar button {
+    padding: 0;
+  }
+  .topbar nav .card-link {
+    font-size: 13px;
+  }
   .filter-field span {
     display: none;
   }
 }
 @media (max-width: 360px) {
+  .topbar nav button svg {
+    display: none;
+  }
   .shop-logo {
     display: none;
   }

@@ -1,50 +1,23 @@
 'use client';
 
+import Link from 'next/link';
 import { useState } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
-  ChevronDown,
-  Coffee,
+  CreditCard,
   History as HistoryIcon,
   LoaderCircle,
-  Scissors,
   UsersRound,
   X,
 } from 'lucide-react';
+import { Brand, ShopPicker } from '@/demo/header';
 import type { Customer } from './api';
 import { Directory } from './directory';
 import { History } from './history';
 import { usePanel } from './use-panel';
 
 type Section = 'customers' | 'history';
-
-function Brand() {
-  return (
-    <div className="brand">
-      <svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none">
-        <g transform="rotate(-13 21 21)">
-          <rect x="3" y="6" width="31" height="27" rx="7" fill="#ffae7e" />
-        </g>
-        <rect
-          x="6"
-          y="11"
-          width="34"
-          height="27"
-          rx="7.5"
-          fill="#df502c"
-          stroke="white"
-          strokeWidth="2"
-        />
-        <path
-          d="M23 15.9c1.2 5.2 3.2 7.3 8.6 8.6-5.3 1-7.5 3.4-8.6 8.6-1.2-5.2-3.4-7.5-8.6-8.6 5.2-1.2 7.4-3.4 8.6-8.6Z"
-          fill="white"
-        />
-      </svg>
-      LoyaltyHub
-    </div>
-  );
-}
 
 export function Dashboard() {
   const { panel, failure, notice, pending, switchBusiness, save, dismiss, retry } = usePanel();
@@ -55,7 +28,6 @@ export function Dashboard() {
     setScope(customer);
     setSection(next);
   }
-  const shop = panel?.business.slug;
 
   return (
     <>
@@ -81,32 +53,26 @@ export function Dashboard() {
                   <HistoryIcon size={18} />
                   Historial
                 </button>
+                <Link
+                  className="card-link"
+                  href={`/tarjeta?negocio=${panel.business.slug}`}
+                  aria-disabled={!!pending}
+                  onClick={(event) => {
+                    if (pending) event.preventDefault();
+                  }}
+                >
+                  <CreditCard size={18} />
+                  Ver como cliente
+                </Link>
               </nav>
-              <div className="merchant">
-                <span className="demo-label">
-                  <i />
-                  Modo demo
-                </span>
-                <label className="merchant-switch">
-                  <span className="shop-logo">
-                    {shop === 'bruma-coffee' ? <Coffee size={19} /> : <Scissors size={19} />}
-                  </span>
-                  <span>{panel.business.name}</span>
-                  <ChevronDown size={16} />
-                  <select
-                    aria-label="Negocio"
-                    value={shop}
-                    disabled={!!pending}
-                    onChange={(event) => {
-                      show('customers');
-                      void switchBusiness(event.target.value);
-                    }}
-                  >
-                    <option value="bruma-coffee">Bruma Coffee</option>
-                    <option value="studio-ambar">Studio Ámbar</option>
-                  </select>
-                </label>
-              </div>
+              <ShopPicker
+                shop={panel.business}
+                disabled={!!pending}
+                onSwitch={(slug) => {
+                  show('customers');
+                  void switchBusiness(slug);
+                }}
+              />
             </>
           )}
         </div>
