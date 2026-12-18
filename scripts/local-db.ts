@@ -1,6 +1,6 @@
 import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { parse } from 'dotenv';
 import { startWindowsPostgres, stopWindowsPostgres } from './windows-postgres';
 
@@ -26,6 +26,11 @@ function localPassword(): string {
   for (const key of ['DATABASE_URL', 'POSTGRES_PASSWORD']) {
     if (process.env[key] && process.env[key] !== env[key])
       throw Error(`Conflicting ${key} in shell.`);
+  }
+  // Keep the existing database credentials when upgrading a local demo.
+  if (!env.DEMO_SESSION_SECRET && !process.env.DEMO_SESSION_SECRET) {
+    const secret = randomBytes(32).toString('hex');
+    appendFileSync('.env', `\nDEMO_SESSION_SECRET=${secret}\n`);
   }
   return password;
 }

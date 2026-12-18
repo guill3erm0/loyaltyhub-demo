@@ -50,12 +50,6 @@ test('demo sessions are scoped, signed, HTTP-only and restricted to the two pers
   assert.match(header, /SameSite=Strict/i);
   assert.match(header, /Max-Age=3600/i);
   assert.match(response.headers.get('cache-control')!, /no-store/);
-  const cookie = header.split(';')[0]!;
-  assert.equal((await api('/customers', cookie + 'x')).status, 401);
-  assert.equal((await api('/customers')).status, 401);
-  assert.equal((await api('/card')).status, 401);
-  assert.equal((await api('/movements')).status, 401);
-  assert.equal((await api('/customers/' + randomUUID() + '/stamps', '', {})).status, 401);
   for (const body of [
     { role: 'admin', businessSlug: cafe },
     { role: 'business', businessSlug: 'unknown' },
@@ -65,6 +59,16 @@ test('demo sessions are scoped, signed, HTTP-only and restricted to the two pers
     [],
   ])
     assert.equal((await api(session, '', body)).status, 400);
+});
+
+test('missing or tampered session cookies do not authorize any operation', async () => {
+  const cookie = await signIn();
+  const forged = cookie.slice(0, -1) + (cookie.endsWith('a') ? 'b' : 'a');
+  assert.equal((await api('/customers', forged)).status, 401);
+  assert.equal((await api('/customers')).status, 401);
+  assert.equal((await api('/card')).status, 401);
+  assert.equal((await api('/movements')).status, 401);
+  assert.equal((await api('/customers/' + randomUUID() + '/stamps', '', {})).status, 401);
 });
 
 test('each business sees only its customers and movement history', async () => {
