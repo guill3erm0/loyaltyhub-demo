@@ -104,6 +104,10 @@ button svg {
   text-align: center;
   padding: 24px;
 }
+.loading .action {
+  flex: none;
+  padding-inline: 24px;
+}
 .toast {
   position: fixed;
   bottom: 30px;

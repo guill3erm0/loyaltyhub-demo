@@ -38,6 +38,7 @@ export function usePanel() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [pending, setPending] = useState<Action | null>(null);
   const writing = useRef(false);
+  const retrySlug = useRef('bruma-coffee');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -59,6 +60,7 @@ export function usePanel() {
 
   async function switchBusiness(slug: string) {
     if (writing.current) return;
+    retrySlug.current = slug;
     setPanel(null);
     setFailure('');
     setNotice(null);
@@ -94,6 +96,7 @@ export function usePanel() {
       setPanel(updated);
       setNotice(feedback);
     } catch {
+      retrySlug.current = panel.business.slug;
       setPanel(null);
       setFailure(
         'No se pudo actualizar la ficha. Vuelve a abrir el negocio y revisa el historial antes de repetir la operación.',
@@ -104,5 +107,14 @@ export function usePanel() {
     }
   }
 
-  return { panel, failure, notice, pending, switchBusiness, save, dismiss: () => setNotice(null) };
+  return {
+    panel,
+    failure,
+    notice,
+    pending,
+    switchBusiness,
+    save,
+    dismiss: () => setNotice(null),
+    retry: () => switchBusiness(retrySlug.current),
+  };
 }

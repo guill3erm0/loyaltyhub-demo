@@ -47,7 +47,7 @@ function Brand() {
 }
 
 export function Dashboard() {
-  const { panel, failure, notice, pending, switchBusiness, save, dismiss } = usePanel();
+  const { panel, failure, notice, pending, switchBusiness, save, dismiss, retry } = usePanel();
   const [section, setSection] = useState<Section>('customers');
   const [scope, setScope] = useState<Customer | null>(null);
   function show(next: Section, customer: Customer | null = null) {
@@ -116,10 +116,7 @@ export function Dashboard() {
           {failure ? (
             <>
               <p role="alert">{failure}</p>
-              <button
-                className="action primary"
-                onClick={() => switchBusiness(shop ?? 'bruma-coffee')}
-              >
+              <button className="action primary" onClick={retry}>
                 Volver al panel
               </button>
             </>

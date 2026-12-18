@@ -176,7 +176,7 @@ test('after expiry the merchant reopens the same shop without repeating the acti
   await profile(page).getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
   await page.context().clearCookies();
   await profile(page).getByRole('button', { name: 'Añadir sello' }).click();
-  await page.getByRole('alert').waitFor();
+  await page.getByRole('main').getByRole('alert').waitFor();
   await page.getByRole('button', { name: 'Volver al panel' }).click();
   await profile(page).getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
   await profile(page).getByText('4 de 5 sellos').waitFor();
