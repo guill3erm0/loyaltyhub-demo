@@ -1,9 +1,10 @@
+import Link from 'next/link';
 import { ChevronDown, Coffee, Scissors } from 'lucide-react';
 import { shops } from './shops';
 
 export function Brand() {
   return (
-    <div className="brand">
+    <Link className="brand" href="/">
       <svg aria-hidden="true" width="38" height="38" viewBox="0 0 42 42" fill="none">
         <g transform="rotate(-13 21 21)">
           <rect x="3" y="6" width="31" height="27" rx="7" fill="#ffae7e" />
@@ -24,7 +25,7 @@ export function Brand() {
         />
       </svg>
       LoyaltyHub
-    </div>
+    </Link>
   );
 }
 

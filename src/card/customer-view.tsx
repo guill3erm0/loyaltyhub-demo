@@ -57,7 +57,7 @@ export function CustomerView({ shop }: { shop: (typeof shops)[number] }) {
         ) : (
           <LoyaltyPass pass={state.pass} />
         )}
-        <Link href={`/?negocio=${shop.slug}`} className="merchant-link">
+        <Link href={`/panel?negocio=${shop.slug}`} className="merchant-link">
           <Store size={17} />
           Ver como negocio
           <ArrowUpRight size={15} />

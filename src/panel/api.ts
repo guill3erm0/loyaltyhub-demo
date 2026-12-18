@@ -33,7 +33,7 @@ export async function resumeBusiness(signal: AbortSignal) {
   const requested = demoShop(new URLSearchParams(window.location.search).get('negocio'));
   if (requested) {
     const data = await openBusiness(requested.slug, signal);
-    if (!signal.aborted) window.history.replaceState(null, '', '/');
+    if (!signal.aborted) window.history.replaceState(null, '', window.location.pathname);
     return data;
   }
   try {
