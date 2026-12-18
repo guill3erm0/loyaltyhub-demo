@@ -10,7 +10,9 @@
   "scripts": {
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --import tsx --test \"test/unit/*.test.ts\"",
-    "test:integration": "npm run test:postgres && npm run test:api && npm run test:browser",
+    "test:integration": "npm run test:postgres && npm run test:api && npm run test:browser && npm run test:card:browser",
+    "test:card": "npm run build && npm run test:card:browser",
+    "test:card:browser": "tsx scripts/test.ts test/card/customer.test.ts",
     "test:panel": "npm run build && npm run test:browser",
     "test:browser": "tsx scripts/test.ts test/panel/dashboard.test.ts",
     "test:postgres": "tsx scripts/test.ts",
