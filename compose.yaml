@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:18.7
+    environment:
+      POSTGRES_USER: loyaltyhub
+      POSTGRES_DB: loyaltyhub
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run npm run db:start}
+    ports:
+      - '127.0.0.1:55433:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U loyaltyhub -d loyaltyhub']
+      interval: 2s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  pgdata:

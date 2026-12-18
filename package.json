@@ -8,6 +8,12 @@
     "node": ">=24"
   },
   "scripts": {
+    "db:start": "tsx scripts/local-db.ts start",
+    "db:stop": "tsx scripts/local-db.ts stop",
+    "db:validate": "prisma validate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:status": "prisma migrate status",
     "dev": "next dev --hostname 127.0.0.1 --port 3001",
     "build": "next build",
     "start": "next start --hostname 127.0.0.1 --port 3001",
