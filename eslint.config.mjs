@@ -7,6 +7,9 @@ export default defineConfig([
   ...typescript,
   globalIgnores([
     '.next/**',
+    'preview/.next/**',
+    'preview/out/**',
+    'preview/next-env.d.ts',
     'out/**',
     'coverage/**',
     '.local/**',

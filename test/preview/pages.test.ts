@@ -26,12 +26,12 @@ async function openPreview(page: Page, errors: string[]) {
     if (
       url.href.startsWith(home) &&
       file.startsWith(root + sep) &&
-      route.request().method() === 'GET'
+      ['GET', 'HEAD'].includes(route.request().method())
     ) {
       const body = await readFile(file).catch(() => null);
       if (body)
         return route.fulfill({
-          body,
+          body: route.request().method() === 'HEAD' ? undefined : body,
           contentType: mime[extname(file)] ?? 'application/octet-stream',
         });
     }

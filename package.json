@@ -14,6 +14,8 @@
     "test:card": "npm run build && npm run test:card:browser",
     "test:card:browser": "tsx scripts/test.ts test/card/customer.test.ts",
     "test:panel": "npm run build && npm run test:browser",
+    "build:preview": "next build preview --webpack && tsx scripts/preview-paths.ts",
+    "test:preview": "npm run build:preview && node --import tsx --test test/preview/pages.test.ts",
     "test:browser": "tsx scripts/test.ts test/panel/dashboard.test.ts",
     "test:postgres": "tsx scripts/test.ts",
     "test:api": "npm run build && tsx scripts/test.ts test/api/routes.test.ts",
