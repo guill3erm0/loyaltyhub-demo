@@ -1,6 +1,6 @@
 # LoyaltyHub
 
-LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The project currently includes the PostgreSQL model, demo histories and TypeScript loyalty rules. The API, merchant dashboard and customer card are upcoming.
+LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The project includes the PostgreSQL model, demo histories, TypeScript loyalty rules and a Next.js API. The merchant dashboard and customer card UI are upcoming.
 
 ## Loyalty rules
 
@@ -32,11 +32,41 @@ npm run db:setup
 npm test
 ```
 
-On PowerShell, use `npm.cmd` if local policy blocks `npm.ps1`. The setup generates a local password in an ignored `.env`, starts PostgreSQL on `127.0.0.1:55433`, generates Prisma Client, applies the migration and loads demo data. Leave `.env.example` as a reference. Keep the generated `.env` alongside the local database.
+On PowerShell, use `npm.cmd` if local policy blocks `npm.ps1`. The setup generates a database password and a random `DEMO_SESSION_SECRET` in an ignored `.env`, starts PostgreSQL on `127.0.0.1:55433`, generates Prisma Client, applies the migration and loads demo data. For existing installations, `npm run db:start` adds a missing session key without replacing the database password.
 
 Run `npm run db:studio`, then visit [Prisma Studio](http://127.0.0.1:5556) to inspect the three tables. Use Ctrl+C to close Studio. Run `npm run db:stop` to stop PostgreSQL, preserving its data. Run `npm run db:start` to restart it.
 
-The Next.js shell is available at [localhost on port 3001](http://127.0.0.1:3001) with `npm run dev`.
+Start the API with `npm run dev` at [localhost on port 3001](http://127.0.0.1:3001).
+
+## Demo API
+
+Anyone can start a session as either fictional merchant or a sample customer. This is a shared sandbox for fictional data only. Switching personas issues a new signed cookie. Every subsequent request uses the business and role in that cookie. A customer session also has a fixed card. The cookie expires after one hour, is HTTP-only and uses `SameSite=Strict`. Use HTTPS outside local development.
+
+Send JSON for every POST. Only the listed fields are accepted. Use `bruma-coffee` or `studio-ambar` for the slug and `business` or `customer` for the role.
+
+| Method | Path                              | Access   | Input or result                                     |
+| ------ | --------------------------------- | -------- | --------------------------------------------------- |
+| POST   | `/api/demo/session`               | Public   | `{"businessSlug":"bruma-coffee","role":"business"}` |
+| GET    | `/api/customers`                  | Business | Merchant, reward and customers with progress        |
+| GET    | `/api/customers/{id}`             | Business | Customer and their movements, newest first          |
+| GET    | `/api/movements`                  | Business | Merchant history, newest first                      |
+| POST   | `/api/customers/{id}/stamps`      | Business | `{}` adds one stamp                                 |
+| POST   | `/api/customers/{id}/redemptions` | Business | `{"expectedCycle":1}` spends one reward             |
+| GET    | `/api/card`                       | Customer | Own progress and reward for `BRU-001` or `AMB-001`  |
+
+Try these read-only calls in a second PowerShell window while Next.js is running.
+
+```powershell
+$base = 'http://127.0.0.1:3001/api'
+$demo = @{ businessSlug = 'bruma-coffee'; role = 'business' } | ConvertTo-Json
+Invoke-RestMethod "$base/demo/session" -Method Post -ContentType 'application/json' -Body $demo -SessionVariable merchant
+$list = Invoke-RestMethod "$base/customers" -WebSession $merchant
+$list.customers | Select-Object id, cardCode, stampBalance, rewardCycle, availableRewards
+```
+
+A successful write returns `201` with the new card state and movement. For a redemption, send the `rewardCycle` shown on the card as `expectedCycle` and keep that value on retries. A `409` with `CYCLE_MISMATCH` or `INSUFFICIENT_STAMPS` means the request did not spend any stamps. Refresh the card before a new redemption. Each stamp request is a separate visit.
+
+Missing or invalid sessions return `401`. The wrong role returns `403`. Foreign and unknown card IDs both return `404 CUSTOMER_NOT_FOUND`. Invalid bodies, UUIDs and query parameters return `400`, and a missing JSON content type returns `415`.
 
 ## Demo data
 
@@ -56,7 +86,13 @@ Try `BRU-001` (one stamp short), `BRU-005` (enough for two rewards), `BRU-006` (
 - `movements` references the business and customer together. A stamp adds one. A redemption records a negative delta in the cycle that earned it. A PostgreSQL trigger rejects updates, deletes and truncation.
 - The [migration](prisma/migrations/20261218124314_initial_loyalty/migration.sql) contains the SQL checks, trigger and partial unique index. Only `REDEEM` rows compete for the same business, customer and cycle. Apply migrations with `npm run db:migrate` so these rules are installed.
 
-Two requests can read the same card and both pass the pure calculation. The index prevents duplicate redemption records for a cycle. The upcoming API must scope reads and writes to the selected business, load the reward cost on the server, and check the expected cycle and balance when updating the card. The debit, cycle advance and movement must commit together in one transaction.
+## Concurrent writes
+
+[The transaction](src/loyalty/transactions.ts) locks the customer row by business and customer ID with [PostgreSQL `SELECT FOR UPDATE`](https://www.postgresql.org/docs/18/explicit-locking.html#LOCKING-ROWS). The server reads the cost from the business, applies the loyalty rules, updates the balance and cycle, and writes the movement in one transaction. If the movement conflicts with the partial unique index, the debit rolls back.
+
+When two requests target cycle 1, the second writer waits. After the first commits, the second sees cycle 2. That makes the retry fail even when the remaining balance could cover another reward. Stamp requests use the same lock to prevent lost updates.
+
+[The HTTP tests](test/api/routes.test.ts) hold the card lock on a separate connection until [PostgreSQL reports two blocked writers](test/api/contention.ts). They verify both HTTP responses and the stored balances, cycles and movements. Run `npm run test:api` to reproduce this in a fresh database.
 
 ## Verification
 
@@ -66,9 +102,11 @@ Two requests can read the same card and both pass the pure calculation. The inde
 | `npm run test:db`          | Database constraints using direct SQL                                     |
 | `npm run test:seed`        | Demo scenarios, chronological balances and preservation of later activity |
 | `npm run test:unit`        | Pure loyalty rules and history generation without PostgreSQL              |
-| `npm run test:integration` | All integration tests against a fresh temporary PostgreSQL database       |
+| `npm run test:postgres`    | Database constraints and seed in a fresh test database                    |
+| `npm run test:api`         | Production build, HTTP isolation, validation, concurrency and rollback    |
+| `npm run test:integration` | Both PostgreSQL and HTTP test suites                                      |
 | `npm test`                 | Unit tests followed by integration tests                                  |
 | `npm run check`            | Strict TypeScript, ESLint and formatting                                  |
-| `npm run build`            | Production build of the Next.js shell                                     |
+| `npm run build`            | Production build of the Next.js app and routes                            |
 
-The integration test runner creates a randomly named database on the local LoyaltyHub instance, deploys the migration and drops that database on completion. [GitHub Actions](.github/workflows/ci.yml) runs the unit tests before starting PostgreSQL via Docker Compose on Ubuntu.
+The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP suite uses a temporary session key and a loopback port assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu.
