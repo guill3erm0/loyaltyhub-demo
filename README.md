@@ -1,12 +1,30 @@
 # LoyaltyHub
 
-LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. This first milestone covers the PostgreSQL data model and demo histories. The API, merchant dashboard and customer card are upcoming.
+LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The project currently includes the PostgreSQL model, demo histories and TypeScript loyalty rules. The API, merchant dashboard and customer card are upcoming.
+
+## Loyalty rules
+
+The [pure TypeScript functions](src/loyalty/rules.ts) take the current balance and reward cycle. Changes return a new card and a movement, leaving the input unchanged. The demo history generator uses the same functions.
+
+- `addStamp` adds one stamp, even when a reward is already available. The cycle stays open.
+- `rewardProgress` counts whole rewards and the stamps still needed to redeem one. Once a reward is available, `stampsNeeded` is zero.
+- `redeemReward` checks the expected cycle, deducts one reward's cost and advances the card by one cycle. The movement belongs to the cycle that just closed. A rejected request returns `CYCLE_MISMATCH` or `INSUFFICIENT_STAMPS` without a movement.
+
+For example, `BRU-005` starts with 16 stamps. A coffee costs 8.
+
+| Request        | Result           | Balance | Current cycle |
+| -------------- | ---------------- | ------: | ------------: |
+| Redeem cycle 1 | Coffee redeemed  |       8 |             2 |
+| Retry cycle 1  | `CYCLE_MISMATCH` |       8 |             2 |
+| Redeem cycle 2 | Coffee redeemed  |       0 |             3 |
+
+After installing dependencies, run `npm run test:unit` to try the [rule examples](test/unit/loyalty.test.ts) and [demo history tests](test/unit/history.test.ts) without a database or generated Prisma client.
 
 ## Run locally
 
 Use Node.js 24 or later and npm. On Windows x64, the setup starts a local PostgreSQL 18 instance from the optional npm package. Other platforms require Docker with Compose.
 
-From the repository root, run these commands to install dependencies, prepare PostgreSQL and run the integration tests.
+From the repository root, run these commands to install dependencies, prepare PostgreSQL and run all tests.
 
 ```sh
 npm ci --ignore-scripts
@@ -38,17 +56,19 @@ Try `BRU-001` (one stamp short), `BRU-005` (enough for two rewards), `BRU-006` (
 - `movements` references the business and customer together. A stamp adds one. A redemption records a negative delta in the cycle that earned it. A PostgreSQL trigger rejects updates, deletes and truncation.
 - The [migration](prisma/migrations/20261218124314_initial_loyalty/migration.sql) contains the SQL checks, trigger and partial unique index. Only `REDEEM` rows compete for the same business, customer and cycle. Apply migrations with `npm run db:migrate` so these rules are installed.
 
-The index prevents duplicate redemption records for a cycle. The later API must scope reads and writes to the selected business, check the expected cycle and sufficient balance, debit the reward cost, advance the cycle and record the redemption in one transaction. Any extra stamps carry forward.
+Two requests can read the same card and both pass the pure calculation. The index prevents duplicate redemption records for a cycle. The upcoming API must scope reads and writes to the selected business, load the reward cost on the server, and check the expected cycle and balance when updating the card. The debit, cycle advance and movement must commit together in one transaction.
 
 ## Verification
 
-| Command             | What it checks                                                            |
-| ------------------- | ------------------------------------------------------------------------- |
-| `npm run db:status` | Applied migrations                                                        |
-| `npm run test:db`   | Database constraints using direct SQL                                     |
-| `npm run test:seed` | Demo scenarios, chronological balances and preservation of later activity |
-| `npm test`          | All integration tests against a fresh temporary PostgreSQL database       |
-| `npm run check`     | Strict TypeScript, ESLint and formatting                                  |
-| `npm run build`     | Production build of the Next.js shell                                     |
+| Command                    | What it checks                                                            |
+| -------------------------- | ------------------------------------------------------------------------- |
+| `npm run db:status`        | Applied migrations                                                        |
+| `npm run test:db`          | Database constraints using direct SQL                                     |
+| `npm run test:seed`        | Demo scenarios, chronological balances and preservation of later activity |
+| `npm run test:unit`        | Pure loyalty rules and history generation without PostgreSQL              |
+| `npm run test:integration` | All integration tests against a fresh temporary PostgreSQL database       |
+| `npm test`                 | Unit tests followed by integration tests                                  |
+| `npm run check`            | Strict TypeScript, ESLint and formatting                                  |
+| `npm run build`            | Production build of the Next.js shell                                     |
 
-The test runner creates a randomly named database on the local LoyaltyHub instance, deploys the migration and drops that database on completion. [GitHub Actions](.github/workflows/ci.yml) runs the checks on Ubuntu with PostgreSQL via Docker Compose.
+The integration test runner creates a randomly named database on the local LoyaltyHub instance, deploys the migration and drops that database on completion. [GitHub Actions](.github/workflows/ci.yml) runs the unit tests before starting PostgreSQL via Docker Compose on Ubuntu.
