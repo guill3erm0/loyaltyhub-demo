@@ -32,3 +32,5 @@ jobs:
         run: npm run test:api
       - name: Test the merchant dashboard in Chrome with a separate PostgreSQL database
         run: npm run test:browser
+      - name: Test customer cards and role switching in Chrome
+        run: npm run test:card:browser
