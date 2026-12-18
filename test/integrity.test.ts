@@ -139,7 +139,11 @@ test('only one redemption per business, customer and cycle, with unlimited stamp
   });
 });
 
-for (const sql of ['UPDATE movements SET reward_cycle=2', 'DELETE FROM movements']) {
+for (const sql of [
+  'UPDATE movements SET reward_cycle=2',
+  'DELETE FROM movements',
+  'TRUNCATE movements',
+]) {
   test(`history is append-only for ${sql}`, async () => {
     await record('STAMP', 1);
     await assert.rejects(db.query(sql), { code: '23514' });
