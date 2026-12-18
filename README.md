@@ -1,6 +1,6 @@
 # LoyaltyHub
 
-LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The merchant dashboard connects to a Next.js API backed by PostgreSQL. The customer-facing card is planned for the next milestone.
+LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The merchant dashboard and customer card use a Next.js API backed by PostgreSQL.
 
 ## Loyalty rules
 
@@ -48,6 +48,19 @@ Run `npm run dev` and open [LoyaltyHub](http://127.0.0.1:3001). The Spanish dash
 These actions update the local demo. To exercise the same workflow without changing your cards, run `npm run test:panel`.
 
 The UI disables writes while a request is pending. After a conflict or an interrupted response it reloads the card and movements from the API. It never automatically repeats a stamp request. Check the history before repeating an action whose result was unclear.
+
+## Customer card
+
+Open [Mi tarjeta](http://127.0.0.1:3001/tarjeta) or select **Ver como cliente** in the merchant dashboard. The demo server assigns one read-only customer per shop. Each card shows the current balance, progress toward the next reward, available rewards and a copyable fictional code. The browser renders the same code as a barcode locally. The code only identifies a demo card.
+
+| Business                                                           | Demo customer | Code      | Starting balance | Reward       |
+| ------------------------------------------------------------------ | ------------- | --------- | ---------------- | ------------ |
+| [Bruma Coffee](http://127.0.0.1:3001/tarjeta?negocio=bruma-coffee) | Ana García    | `BRU-001` | 7 of 8           | Café gratis  |
+| [Studio Ámbar](http://127.0.0.1:3001/tarjeta?negocio=studio-ambar) | Laura Sánchez | `AMB-001` | 4 of 5           | Corte gratis |
+
+**Ver como negocio** returns to the selected shop. One browser profile shares a single session cookie across tabs. To keep both roles open simultaneously, open the card in a private window and the merchant dashboard in a regular window. Add a stamp to the matching customer in the dashboard and select **Actualizar** on the card. Redeem the reward from the dashboard, then refresh the card again to see the new balance.
+
+The card only requests a customer session and reads `GET /api/card`. If a session expires or changes to a different role or shop, **Actualizar** clears the displayed card. Use **Reintentar** to start a new demo session for the selected shop.
 
 ## Demo API
 
@@ -107,19 +120,21 @@ When two requests target cycle 1, the second writer waits. After the first commi
 
 ## Verification
 
-| Command                    | What it checks                                                                  |
-| -------------------------- | ------------------------------------------------------------------------------- |
-| `npm run db:status`        | Applied migrations                                                              |
-| `npm run test:db`          | Database constraints using direct SQL                                           |
-| `npm run test:seed`        | Demo scenarios, chronological balances and preservation of later activity       |
-| `npm run test:unit`        | Pure loyalty rules and history generation without PostgreSQL                    |
-| `npm run test:postgres`    | Database constraints and seed in a fresh test database                          |
-| `npm run test:api`         | Production build, HTTP isolation, validation, concurrency and rollback          |
-| `npm run test:panel`       | Production build and merchant workflows in headless Chrome with real PostgreSQL |
-| `npm run test:browser`     | Browser tests against an existing production build                              |
-| `npm run test:integration` | Database, HTTP and browser suites                                               |
-| `npm test`                 | Unit tests followed by integration tests                                        |
-| `npm run check`            | Strict TypeScript, ESLint and formatting                                        |
-| `npm run build`            | Production build of the Next.js app and routes                                  |
+| Command                     | What it checks                                                                  |
+| --------------------------- | ------------------------------------------------------------------------------- |
+| `npm run db:status`         | Applied migrations                                                              |
+| `npm run test:db`           | Database constraints using direct SQL                                           |
+| `npm run test:seed`         | Demo scenarios, chronological balances and preservation of later activity       |
+| `npm run test:unit`         | Pure loyalty rules and history generation without PostgreSQL                    |
+| `npm run test:postgres`     | Database constraints and seed in a fresh test database                          |
+| `npm run test:api`          | Production build, HTTP isolation, validation, concurrency and rollback          |
+| `npm run test:panel`        | Production build and merchant workflows in headless Chrome with real PostgreSQL |
+| `npm run test:browser`      | Merchant dashboard tests against an existing production build                   |
+| `npm run test:card`         | Production build and customer card workflows in Chrome                          |
+| `npm run test:card:browser` | Customer card tests against an existing production build                        |
+| `npm run test:integration`  | Database, HTTP and browser suites                                               |
+| `npm test`                  | Unit tests followed by integration tests                                        |
+| `npm run check`             | Strict TypeScript, ESLint and formatting                                        |
+| `npm run build`             | Production build of the Next.js app and routes                                  |
 
-The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP and [browser tests](test/panel/dashboard.test.ts) use temporary session keys and loopback ports assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu, then checks the production build, API and dashboard.
+The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP tests, [merchant tests](test/panel/dashboard.test.ts) and [customer tests](test/card/customer.test.ts) use temporary session keys and loopback ports assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu, then checks the production build, API and both user interfaces.
