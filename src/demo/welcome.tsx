@@ -10,7 +10,7 @@ export function Welcome({ children }: { children?: ReactNode }) {
     <div className="welcome">
       <header>
         <Brand />
-        <a className="source-link" href="https://github.com/guill3erm0/loyaltyhub">
+        <a className="source-link" href="https://github.com/guill3erm0/loyaltyhub-demo">
           GitHub <ArrowUpRight size={17} aria-hidden="true" />
         </a>
       </header>

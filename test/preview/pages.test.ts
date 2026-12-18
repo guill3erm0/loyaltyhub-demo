@@ -5,7 +5,7 @@ import { extname, resolve, sep } from 'node:path';
 import { chromium, type Page } from 'playwright';
 
 const root = resolve('preview/out');
-const home = 'https://example.test/loyaltyhub/';
+const home = 'https://example.test/loyaltyhub-demo/';
 const mime: Record<string, string> = {
   '.html': 'text/html',
   '.css': 'text/css',
@@ -21,7 +21,7 @@ async function openPreview(page: Page, errors: string[]) {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.route('**/*', async (route) => {
     const url = new URL(route.request().url());
-    const path = decodeURIComponent(url.pathname.slice('/loyaltyhub/'.length));
+    const path = decodeURIComponent(url.pathname.slice(new URL(home).pathname.length));
     const file = resolve(root, path.endsWith('/') || !path ? path + 'index.html' : path);
     if (
       url.href.startsWith(home) &&
