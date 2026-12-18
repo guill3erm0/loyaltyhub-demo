@@ -1,9 +1,65 @@
 generator client {
-  provider = "prisma-client"
-  output = "../src/generated/prisma"
+  provider     = "prisma-client"
+  output       = "../src/generated/prisma"
   moduleFormat = "esm"
 }
 
 datasource db {
   provider = "postgresql"
+}
+
+enum MovementType {
+  STAMP
+  REDEEM
+
+  @@map("movement_type")
+}
+
+model Business {
+  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug           String   @unique
+  name           String
+  rewardName     String   @map("reward_name")
+  stampsRequired Int      @map("stamps_required")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  customers Customer[]
+  movements Movement[]
+
+  @@map("businesses")
+}
+
+model Customer {
+  businessId   String   @map("business_id") @db.Uuid
+  id           String   @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name         String
+  cardCode     String   @map("card_code")
+  stampBalance Int      @default(0) @map("stamp_balance")
+  rewardCycle  Int      @default(1) @map("reward_cycle")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  business  Business   @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  movements Movement[]
+
+  @@id([businessId, id])
+  @@unique([businessId, cardCode])
+  @@map("customers")
+}
+
+/// The SQL migration enforces append-only history and uniqueness for REDEEM rows only.
+model Movement {
+  id          String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  businessId  String       @map("business_id") @db.Uuid
+  customerId  String       @map("customer_id") @db.Uuid
+  type        MovementType
+  stampDelta  Int          @map("stamp_delta")
+  rewardCycle Int          @map("reward_cycle")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  customer Customer @relation(fields: [businessId, customerId], references: [businessId, id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([businessId, customerId, createdAt, id], map: "movements_customer_history_idx")
+  @@index([businessId, createdAt, id], map: "movements_business_history_idx")
+  @@map("movements")
 }
