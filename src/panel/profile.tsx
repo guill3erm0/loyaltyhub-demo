@@ -23,7 +23,9 @@ function Reward({ business, customer }: { business: Business; customer: Customer
         <span>Recompensa</span>
         <h3>{rewardName}</h3>
         <p>
-          {stampBalance} de {stampsRequired} sellos
+          {stampBalance > stampsRequired
+            ? `${stampBalance} sellos acumulados`
+            : `${stampBalance} de ${stampsRequired} sellos`}
         </p>
       </div>
       <div className="stamp-line" aria-hidden="true">

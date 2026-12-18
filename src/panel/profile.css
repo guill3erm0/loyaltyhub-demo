@@ -41,6 +41,8 @@
   margin-bottom: 24px;
 }
 .reward {
+  width: 100%;
+  min-width: 0;
   position: relative;
   isolation: isolate;
   overflow: hidden;

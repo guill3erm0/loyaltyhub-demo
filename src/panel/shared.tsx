@@ -67,7 +67,7 @@ export function Toolbar({ title, count, query, onQuery, filter, onFilter, option
           <input
             type="search"
             aria-label={clients ? 'Buscar clientes' : 'Buscar movimientos'}
-            placeholder="Buscar por nombre o código"
+            placeholder="Buscar nombre o código"
             value={query}
             onChange={(event) => onQuery(event.target.value)}
           />

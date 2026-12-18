@@ -139,7 +139,7 @@
 }
 .search-field {
   color: #888d85;
-  width: clamp(237px, 20vw, 295px);
+  width: clamp(242px, 20vw, 295px);
 }
 .search-field svg {
   flex-shrink: 0;
