@@ -1,3 +1,5 @@
+import { request, RequestError, startDemo } from '@/demo/client';
+import { demoShop } from '@/demo/shops';
 import type { listCustomers, listMovements } from '@/loyalty/queries';
 
 type Directory = NonNullable<Awaited<ReturnType<typeof listCustomers>>>;
@@ -8,27 +10,6 @@ export type Customer = Directory['customers'][number];
 export type Business = Directory['business'];
 export type Panel = Directory & { movements: Movement[] };
 export type Action = 'stamps' | 'redemptions';
-
-export class RequestError extends Error {
-  constructor(
-    readonly status: number,
-    code: string,
-  ) {
-    super(code);
-  }
-}
-
-async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
-  const response = await fetch('/api' + path, {
-    method: body ? 'POST' : 'GET',
-    cache: 'no-store',
-    signal,
-    ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new RequestError(response.status, result.error);
-  return result;
-}
 
 export async function readPanel(signal?: AbortSignal): Promise<Panel> {
   const directory = await request<Directory>('/customers', undefined, signal);
@@ -42,17 +23,23 @@ export async function readPanel(signal?: AbortSignal): Promise<Panel> {
 }
 
 export async function openBusiness(businessSlug: string, signal?: AbortSignal) {
-  await request('/demo/session', { role: 'business', businessSlug }, signal);
+  await startDemo('business', businessSlug, signal);
   const panel = await readPanel(signal);
   if (panel.business.slug !== businessSlug) throw new RequestError(409, 'SESSION_CHANGED');
   return panel;
 }
 
 export async function resumeBusiness(signal: AbortSignal) {
+  const requested = demoShop(new URLSearchParams(window.location.search).get('negocio'));
+  if (requested) {
+    const data = await openBusiness(requested.slug, signal);
+    if (!signal.aborted) window.history.replaceState(null, '', '/');
+    return data;
+  }
   try {
     return await readPanel(signal);
   } catch (error) {
-    if (error instanceof RequestError && error.status === 401) {
+    if (error instanceof RequestError && (error.status === 401 || error.status === 403)) {
       return openBusiness('bruma-coffee', signal);
     }
     throw error;

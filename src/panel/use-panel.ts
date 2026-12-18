@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { RequestError } from '@/demo/client';
 import {
   openBusiness,
   readPanel,
   recordVisit,
   resumeBusiness,
-  RequestError,
   type Panel,
   type Action,
   type Customer,
