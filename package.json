@@ -10,7 +10,9 @@
   "scripts": {
     "test": "npm run test:unit && npm run test:integration",
     "test:unit": "node --import tsx --test \"test/unit/*.test.ts\"",
-    "test:integration": "npm run test:postgres && npm run test:api",
+    "test:integration": "npm run test:postgres && npm run test:api && npm run test:browser",
+    "test:panel": "npm run build && npm run test:browser",
+    "test:browser": "tsx scripts/test.ts test/panel/dashboard.test.ts",
     "test:postgres": "tsx scripts/test.ts",
     "test:api": "npm run build && tsx scripts/test.ts test/api/routes.test.ts",
     "test:db": "tsx scripts/test.ts test/integrity.test.ts",
@@ -49,6 +51,7 @@
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.39.0",
     "eslint-config-next": "16.5.3",
+    "playwright": "1.66.1",
     "postcss": "^8.5.0",
     "prettier": "^3.7.4",
     "prisma": "7.10.1",
