@@ -1,6 +1,50 @@
 # LoyaltyHub
 
-LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The merchant dashboard and customer card use a Next.js API backed by PostgreSQL.
+[![CI and demo](https://github.com/guill3erm0/loyaltyhub-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/guill3erm0/loyaltyhub-demo/actions/workflows/ci.yml)
+
+A coffee shop gives customers a free coffee every eight visits. What happens when two cashiers try to redeem the same reward at once?
+
+LoyaltyHub tracks stamps and rewards for two fictional small businesses. It includes a merchant dashboard, a customer card and a PostgreSQL-backed API that protects each redemption.
+
+**[Try the demo](https://guill3erm0.github.io/loyaltyhub-demo/)** · [Run the full app](#run-locally) · [Inspect the concurrency tests](test/api/routes.test.ts)
+
+![30-second walkthrough of Ana earning her eighth stamp, receiving a coffee and starting a new cycle](docs/loyaltyhub.gif)
+
+## Try it in 30 seconds
+
+The interface is in Spanish. No signup or password is required.
+
+1. Select **Ver como negocio**. Open Ana García’s card at Bruma Coffee and click **Añadir sello**. Her balance goes from seven to eight.
+2. Select **Ver como cliente** to see the unlocked reward and the fictional card code `BRU-001`.
+3. Return with **Ver como negocio**. Choose **Canjear** and **Confirmar canje**. Open **Ver todo** to review both entries in Ana’s history.
+4. Switch to Studio Ámbar to explore a different set of customers and a five-stamp reward.
+
+**The public preview runs in your tab.** GitHub Pages serves a static Next.js export with the same screens, fixtures and TypeScript rules. The [preview adapter](preview/client.ts) uses session storage. Click the LoyaltyHub logo and **Reiniciar demo** to start over. The GIF was captured against the full application with a temporary PostgreSQL database.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Merchant dashboard and customer card"]
+  UI -->|Full app| API["Next.js route handlers"]
+  API --> Scope["Signed role and business scope"]
+  Scope --> Service["Queries and transactions"]
+  Service --> Rules["TypeScript loyalty rules"]
+  Service --> Prisma --> PG[("PostgreSQL")]
+  UI -->|GitHub Pages| Preview["Per-tab preview"]
+  Preview --> Rules
+  Preview --> Storage["Session storage"]
+```
+
+The full app uses Next.js, React, strict TypeScript, Tailwind CSS, Prisma and PostgreSQL. GitHub Actions exercises the server and the static export separately. The public preview does not exercise cookies, database isolation or concurrent transactions.
+
+## Engineering challenges
+
+| Problem                                 | Implementation                                                                                                               | Evidence                                                                                                             |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Two cashiers redeem the same reward     | Lock one business-scoped customer row, compare the expected cycle and enforce a partial unique index on redemptions.         | [Transaction](src/loyalty/transactions.ts) and [concurrent requests](test/api/routes.test.ts)                        |
+| Someone supplies another shop’s card ID | Derive the business from the signed session and look up the composite key. An unknown ID and a foreign ID both return `404`. | [Queries](src/loyalty/queries.ts) and [foreign keys](prisma/migrations/20261218124314_initial_loyalty/migration.sql) |
+| A stamp response gets lost              | Re-read the balance and history before the merchant takes another action. An automatic retry could add a second stamp.       | [Dashboard tests](test/panel/dashboard.test.ts)                                                                      |
 
 ## Loyalty rules
 
@@ -24,13 +68,17 @@ After installing dependencies, run `npm run test:unit` to try the [rule examples
 
 Use Node.js 24 or later and npm. On Windows x64, the setup starts a local PostgreSQL 18 instance from the optional npm package. Other platforms require Docker with Compose. The browser suite uses Google Chrome via Playwright. Install Chrome to run the full suite or skip the browser suite with `npm run test:unit`, `npm run test:postgres` and `npm run test:api`.
 
-From the repository root, run these commands to install dependencies, prepare PostgreSQL and run all tests.
+Clone the repository and start the full application.
 
 ```sh
+git clone https://github.com/guill3erm0/loyaltyhub-demo.git
+cd loyaltyhub-demo
 npm ci --ignore-scripts
 npm run db:setup
-npm test
+npm run dev
 ```
+
+Open [LoyaltyHub](http://127.0.0.1:3001) and choose a role. To test the API’s double-redemption protection, run `npm run test:api` in another terminal. The suite expects one `201` and one `409` for the same cycle, even if the card can pay for two rewards.
 
 On PowerShell, use `npm.cmd` if local policy blocks `npm.ps1`. The setup generates a database password and a random `DEMO_SESSION_SECRET` in an ignored `.env`, starts PostgreSQL on `127.0.0.1:55433`, generates Prisma Client, applies the migration and loads demo data. For existing installations, `npm run db:start` adds a missing session key without replacing the database password.
 
@@ -38,7 +86,7 @@ Run `npm run db:studio`, then visit [Prisma Studio](http://127.0.0.1:5556) to in
 
 ## Merchant dashboard
 
-Run `npm run dev` and open [LoyaltyHub](http://127.0.0.1:3001). The Spanish dashboard opens Bruma Coffee on the first visit and resumes an active merchant session on reload. Use the business selector to switch to Studio Ámbar.
+Choose **Ver como negocio** or open the [merchant dashboard](http://127.0.0.1:3001/panel). The dashboard opens Bruma Coffee on the first visit and resumes an active merchant session on reload. Use the business selector to switch to Studio Ámbar.
 
 1. Find a customer by name or card code. The filters include customers who are one stamp away from a reward and those with a reward available.
 2. On a freshly seeded database, open Ana García (`BRU-001`) and select **Añadir sello**. Her balance goes from seven to eight, enabling **Canjear**.
@@ -120,21 +168,34 @@ When two requests target cycle 1, the second writer waits. After the first commi
 
 ## Verification
 
-| Command                     | What it checks                                                                  |
-| --------------------------- | ------------------------------------------------------------------------------- |
-| `npm run db:status`         | Applied migrations                                                              |
-| `npm run test:db`           | Database constraints using direct SQL                                           |
-| `npm run test:seed`         | Demo scenarios, chronological balances and preservation of later activity       |
-| `npm run test:unit`         | Pure loyalty rules and history generation without PostgreSQL                    |
-| `npm run test:postgres`     | Database constraints and seed in a fresh test database                          |
-| `npm run test:api`          | Production build, HTTP isolation, validation, concurrency and rollback          |
-| `npm run test:panel`        | Production build and merchant workflows in headless Chrome with real PostgreSQL |
-| `npm run test:browser`      | Merchant dashboard tests against an existing production build                   |
-| `npm run test:card`         | Production build and customer card workflows in Chrome                          |
-| `npm run test:card:browser` | Customer card tests against an existing production build                        |
-| `npm run test:integration`  | Database, HTTP and browser suites                                               |
-| `npm test`                  | Unit tests followed by integration tests                                        |
-| `npm run check`             | Strict TypeScript, ESLint and formatting                                        |
-| `npm run build`             | Production build of the Next.js app and routes                                  |
+| Command                     | What it checks                                                                       |
+| --------------------------- | ------------------------------------------------------------------------------------ |
+| `npm run db:status`         | Applied migrations                                                                   |
+| `npm run test:db`           | Database constraints using direct SQL                                                |
+| `npm run test:seed`         | Demo scenarios, chronological balances and preservation of later activity            |
+| `npm run test:unit`         | Pure loyalty rules and history generation without PostgreSQL                         |
+| `npm run test:postgres`     | Database constraints and seed in a fresh test database                               |
+| `npm run test:api`          | Production build, HTTP isolation, validation, concurrency and rollback               |
+| `npm run test:panel`        | Production build and merchant workflows in headless Chrome with real PostgreSQL      |
+| `npm run test:browser`      | Merchant dashboard tests against an existing production build                        |
+| `npm run test:card`         | Production build and customer card workflows in Chrome                               |
+| `npm run test:card:browser` | Customer card tests against an existing production build                             |
+| `npm run test:integration`  | Database, HTTP and browser suites                                                    |
+| `npm test`                  | Unit tests followed by full-stack integration tests                                  |
+| `npm run test:preview`      | Export the GitHub Pages build and test both roles, tab isolation and reset in Chrome |
+| `npm run check`             | Strict TypeScript, ESLint and formatting                                             |
+| `npm run build`             | Production build of the Next.js app and routes                                       |
 
 The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP tests, [merchant tests](test/panel/dashboard.test.ts) and [customer tests](test/card/customer.test.ts) use temporary session keys and loopback ports assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu, then checks the production build, API and both user interfaces.
+
+The [Pages test](test/preview/pages.test.ts) loads the exported files under the repository path and rejects unexpected requests. Only a successful workflow on the public main branch can publish the contents of `preview/out`.
+
+## AI-assisted development
+
+I used Codex to help design the schema, draft tests, implement the API and interfaces, and prepare the demo. I set the scope around two fictional shops and one recurring reward per shop. That kept the main engineering question in focus. Could a retry spend a second reward?
+
+One useful test case was a card with 16 stamps. A balance check alone would let two attempts spend eight stamps each. The test sends both requests for the same cycle and checks the final balance and movement history in PostgreSQL. You can [read the test](test/api/routes.test.ts) and run it locally.
+
+## Scope
+
+All people, shops and card codes are fictional. Anyone can choose a demo role. The app has no real accounts, payment processing, push notifications, mobile app or wallet integration. Use fictional data only.
