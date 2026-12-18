@@ -17,7 +17,12 @@ function run(args: string[], url: URL) {
   execFileSync(process.execPath, args, {
     stdio: 'inherit',
     windowsHide: true,
-    env: { ...process.env, DATABASE_URL: url.href, TEST_DATABASE_URL: url.href },
+    env: {
+      ...process.env,
+      DATABASE_URL: url.href,
+      TEST_DATABASE_URL: url.href,
+      DEMO_SESSION_SECRET: randomBytes(32).toString('hex'),
+    },
   });
 }
 
