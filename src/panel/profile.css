@@ -86,11 +86,11 @@
   width: 48%;
   height: 72%;
   pointer-events: none;
-  background: center / contain no-repeat url(/coffee.svg);
+  background: center / contain no-repeat url(../../public/coffee.svg);
   z-index: -1;
 }
 .reward.salon:after {
-  background-image: url(/salon.svg);
+  background-image: url(../../public/salon.svg);
 }
 .reward-copy > span {
   font-size: 11px;

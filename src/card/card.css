@@ -49,7 +49,7 @@
   --face: #123f35;
   --stamp: #ffd28a;
   --mark: #184234;
-  --illustration: url(/coffee.svg);
+  --illustration: url(../../public/coffee.svg);
   --art-width: 44%;
   --columns: 4;
   --gap: 15px;
@@ -66,7 +66,7 @@
   --face: #4b304c;
   --stamp: #ffd0ad;
   --mark: #50314e;
-  --illustration: url(/salon.svg);
+  --illustration: url(../../public/salon.svg);
   --art-width: 42%;
   --columns: 5;
   --gap: 11px;

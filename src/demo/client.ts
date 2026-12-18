@@ -1,11 +1,5 @@
-export class RequestError extends Error {
-  constructor(
-    readonly status: number,
-    code: string,
-  ) {
-    super(code);
-  }
-}
+import { RequestError } from './request-error';
+export { RequestError };
 
 export async function request<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
   const response = await fetch('/api' + path, {

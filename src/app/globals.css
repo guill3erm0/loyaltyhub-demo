@@ -2,6 +2,7 @@
 @import '../panel/navigation.css';
 @import '../panel/directory.css';
 @import '../panel/profile.css';
+@source '../';
 
 :root {
   --paper: #f7f7f4;
