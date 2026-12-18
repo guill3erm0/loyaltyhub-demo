@@ -1,6 +1,6 @@
 # LoyaltyHub
 
-LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The project includes the PostgreSQL model, demo histories, TypeScript loyalty rules and a Next.js API. The merchant dashboard and customer card UI are upcoming.
+LoyaltyHub is a portfolio demo of a loyalty card program for fictional small businesses. Each business offers one recurring reward. The merchant dashboard connects to a Next.js API backed by PostgreSQL. The customer-facing card is planned for the next milestone.
 
 ## Loyalty rules
 
@@ -22,7 +22,7 @@ After installing dependencies, run `npm run test:unit` to try the [rule examples
 
 ## Run locally
 
-Use Node.js 24 or later and npm. On Windows x64, the setup starts a local PostgreSQL 18 instance from the optional npm package. Other platforms require Docker with Compose.
+Use Node.js 24 or later and npm. On Windows x64, the setup starts a local PostgreSQL 18 instance from the optional npm package. Other platforms require Docker with Compose. The browser suite uses Google Chrome via Playwright. Install Chrome to run the full suite or skip the browser suite with `npm run test:unit`, `npm run test:postgres` and `npm run test:api`.
 
 From the repository root, run these commands to install dependencies, prepare PostgreSQL and run all tests.
 
@@ -36,7 +36,18 @@ On PowerShell, use `npm.cmd` if local policy blocks `npm.ps1`. The setup generat
 
 Run `npm run db:studio`, then visit [Prisma Studio](http://127.0.0.1:5556) to inspect the three tables. Use Ctrl+C to close Studio. Run `npm run db:stop` to stop PostgreSQL, preserving its data. Run `npm run db:start` to restart it.
 
-Start the API with `npm run dev` at [localhost on port 3001](http://127.0.0.1:3001).
+## Merchant dashboard
+
+Run `npm run dev` and open [LoyaltyHub](http://127.0.0.1:3001). The Spanish dashboard opens Bruma Coffee on the first visit and resumes an active merchant session on reload. Use the business selector to switch to Studio Ámbar.
+
+1. Find a customer by name or card code. The filters include customers who are one stamp away from a reward and those with a reward available.
+2. On a freshly seeded database, open Ana García (`BRU-001`) and select **Añadir sello**. Her balance goes from seven to eight, enabling **Canjear**.
+3. Review the customer, reward, cost and resulting balance. **Cancelar** leaves the balance unchanged. **Confirmar canje** redeems one reward.
+4. **Ver todo** opens that customer's history. **Historial** opens the business history, searchable by customer and filterable by stamps or redemptions.
+
+These actions update the local demo. To exercise the same workflow without changing your cards, run `npm run test:panel`.
+
+The UI disables writes while a request is pending. After a conflict or an interrupted response it reloads the card and movements from the API. It never automatically repeats a stamp request. Check the history before repeating an action whose result was unclear.
 
 ## Demo API
 
@@ -96,17 +107,19 @@ When two requests target cycle 1, the second writer waits. After the first commi
 
 ## Verification
 
-| Command                    | What it checks                                                            |
-| -------------------------- | ------------------------------------------------------------------------- |
-| `npm run db:status`        | Applied migrations                                                        |
-| `npm run test:db`          | Database constraints using direct SQL                                     |
-| `npm run test:seed`        | Demo scenarios, chronological balances and preservation of later activity |
-| `npm run test:unit`        | Pure loyalty rules and history generation without PostgreSQL              |
-| `npm run test:postgres`    | Database constraints and seed in a fresh test database                    |
-| `npm run test:api`         | Production build, HTTP isolation, validation, concurrency and rollback    |
-| `npm run test:integration` | Both PostgreSQL and HTTP test suites                                      |
-| `npm test`                 | Unit tests followed by integration tests                                  |
-| `npm run check`            | Strict TypeScript, ESLint and formatting                                  |
-| `npm run build`            | Production build of the Next.js app and routes                            |
+| Command                    | What it checks                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------- |
+| `npm run db:status`        | Applied migrations                                                              |
+| `npm run test:db`          | Database constraints using direct SQL                                           |
+| `npm run test:seed`        | Demo scenarios, chronological balances and preservation of later activity       |
+| `npm run test:unit`        | Pure loyalty rules and history generation without PostgreSQL                    |
+| `npm run test:postgres`    | Database constraints and seed in a fresh test database                          |
+| `npm run test:api`         | Production build, HTTP isolation, validation, concurrency and rollback          |
+| `npm run test:panel`       | Production build and merchant workflows in headless Chrome with real PostgreSQL |
+| `npm run test:browser`     | Browser tests against an existing production build                              |
+| `npm run test:integration` | Database, HTTP and browser suites                                               |
+| `npm test`                 | Unit tests followed by integration tests                                        |
+| `npm run check`            | Strict TypeScript, ESLint and formatting                                        |
+| `npm run build`            | Production build of the Next.js app and routes                                  |
 
-The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP suite uses a temporary session key and a loopback port assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu.
+The integration runner creates a separate randomly named database for each suite, applies the migration and drops the database on completion. The HTTP and [browser tests](test/panel/dashboard.test.ts) use temporary session keys and loopback ports assigned by the OS. [GitHub Actions](.github/workflows/ci.yml) runs unit tests before starting PostgreSQL via Docker Compose on Ubuntu, then checks the production build, API and dashboard.
