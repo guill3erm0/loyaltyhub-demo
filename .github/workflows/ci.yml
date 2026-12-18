@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -34,3 +35,26 @@ jobs:
         run: npm run test:browser
       - name: Test customer cards and role switching in Chrome
         run: npm run test:card:browser
+      - name: Export and test the public demo with no API server
+        run: npm run test:preview
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
+        with:
+          path: preview/out
+
+  publish:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && github.event.repository.private == false
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish the tested demo to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5
