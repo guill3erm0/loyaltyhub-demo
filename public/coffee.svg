@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 202 156" fill="none">
+  <defs>
+    <path id="glint" d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12" fill="#ffce85"/>
+    <g id="bean" fill="#da834e" stroke="#1b342c" stroke-width="1.7" stroke-linecap="round">
+      <ellipse rx="6" ry="9"/>
+      <path d="M0-8Q3-4 0 0T0 8"/>
+    </g>
+  </defs>
+  <use href="#glint" transform="translate(43 58) scale(.95)"/>
+  <use href="#glint" transform="translate(148 30) scale(.72)"/>
+  <use href="#glint" transform="translate(166 107) scale(.95)"/>
+  <use href="#glint" transform="translate(57 33) scale(.38)"/>
+  <circle cx="153" cy="51" r="2" fill="#fff3cd"/>
+  <circle cx="20" cy="90" r="1.6" fill="#fff3cd"/>
+  <circle cx="173" cy="41" r="1.4" fill="#fff3cd"/>
+  <g transform="rotate(-9 103 91)" stroke="#12362d" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">
+    <ellipse cx="99" cy="117" rx="61" ry="18" fill="#0c3028" stroke="none"/>
+    <path d="M37 106Q43 128 97 129Q150 129 158 106Z" fill="#e99c5d"/>
+    <ellipse cx="97" cy="105" rx="61" ry="18.8" fill="#ffe1a3"/>
+    <ellipse cx="97" cy="105" rx="50" ry="13" stroke="#cf7946" stroke-width="1.8"/>
+    <ellipse cx="97" cy="105" rx="39" ry="11" fill="#b8663f" stroke="none"/>
+    <path d="M131 68C173 44 179 98 133 98L131 89C163 90 164 62 134 77Z" fill="#fff1cd"/>
+    <path d="M55 63Q60 115 97 115Q134 115 140 63Z" fill="#fff1cd"/>
+    <path d="M57 69Q66 109 98 110Q123 110 133 90C117 130 63 119 57 69" fill="#f3a05f" stroke="none"/>
+    <path d="M61 84Q70 102 98 102Q127 102 135 84M65 93Q73 107 97 107Q120 107 130 95" stroke="#cd663d" stroke-width="2"/>
+    <ellipse cx="97.5" cy="63" rx="42.5" ry="17.5" fill="#fff5d8"/>
+    <ellipse cx="97.5" cy="64" rx="36" ry="12.6" fill="#9d4e2e" stroke-width="1.7"/>
+    <path d="M63 66Q79 47 128 62Q122 73 97 74Q75 75 63 66" fill="#cc7646" stroke="none"/>
+    <g fill="#fff1ce" stroke="none">
+      <path d="M97 71C63 67 76 57 91 65Q83 65 97 71M99 71C133 67 116 57 103 65Q113 65 99 71"/>
+      <path d="M97 68C76 59 87 55 96 61Q91 62 97 68M99 68C120 59 109 55 100 61Q105 62 99 68"/>
+      <path d="M98 64Q88 54 98 56Q108 54 98 64"/>
+    </g>
+  </g>
+  <g stroke="#ffedc3" stroke-width="2.7" stroke-linecap="round">
+    <path d="M80 44C70 32 91 31 84 19M97 39C85 25 110 23 98 9M113 40C108 32 122 30 118 23"/>
+  </g>
+  <use href="#bean" transform="translate(37 119) rotate(43)"/>
+  <use href="#bean" transform="translate(54 132) rotate(77) scale(.84)"/>
+  <use href="#bean" transform="translate(177 74) rotate(-35) scale(.87)"/>
+</svg>
