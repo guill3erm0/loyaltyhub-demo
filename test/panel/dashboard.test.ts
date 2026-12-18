@@ -30,7 +30,7 @@ async function openPanel(t: TestContext, width = 1366) {
     assert.deepEqual(errors, []);
   });
   page.setDefaultTimeout(5000);
-  await page.goto(server.origin);
+  await page.goto(server.origin + '/panel');
   await page.getByRole('heading', { name: 'Clientes', exact: true }).waitFor();
   return page;
 }

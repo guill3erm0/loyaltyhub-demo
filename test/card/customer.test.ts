@@ -40,6 +40,31 @@ async function expectText(page: Page, ...texts: string[]) {
     await page.getByRole('main').getByText(text, { exact: true }).first().waitFor();
 }
 
+test('a visit starts without a session and both demo roles are one click away', async (t) => {
+  const page = await visit(t, '/');
+  await page.getByRole('heading', { name: /Cada visita cuenta/i }).waitFor();
+  assert.equal((await page.context().cookies()).length, 0);
+  assert.equal(await page.locator('input').count(), 0);
+  await page.getByRole('link', { name: 'Ver como cliente' }).click();
+  await expectText(page, 'Ana García', '7 de 8 sellos');
+  await page.getByRole('link', { name: 'LoyaltyHub' }).click();
+  await page.getByRole('link', { name: 'Ver como negocio' }).click();
+  await page.getByRole('heading', { name: 'Clientes', exact: true }).waitFor();
+  assert.equal((await page.request.get(server.origin + '/api/customers')).status(), 200);
+  await page.getByRole('link', { name: 'LoyaltyHub' }).click();
+  await page.getByRole('heading', { name: /Cada visita cuenta/i }).waitFor();
+});
+
+test('both demo choices fit a phone screen', async (t) => {
+  const page = await visit(t, '/');
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const name of ['Ver como negocio', 'Ver como cliente']) {
+    const box = await page.getByRole('link', { name }).boundingBox();
+    assert.ok(box && box.y + box.height <= 640 && box.height >= 44);
+  }
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+});
+
 test('the card uses the server-assigned demo identity and offers no merchant actions', async (t) => {
   const page = await visit(t, '/tarjeta?customerId=forged&cardCode=BRU-005');
   await expectText(
@@ -78,7 +103,7 @@ test('switching shops and reloading keep only the salon card', async (t) => {
 });
 
 test('the preview link fits on one line on mobile and tablet headers', async (t) => {
-  const page = await visit(t, '/');
+  const page = await visit(t, '/panel');
   const link = page.getByRole('link', { name: 'Ver como cliente' });
   await link.waitFor();
   for (const width of [320, 375, 780, 800, 860, 1024, 1130, 1366]) {
@@ -92,7 +117,7 @@ test('the preview link fits on one line on mobile and tablet headers', async (t)
 });
 
 test('navigation from the salon dashboard and back restores its merchant session', async (t) => {
-  const page = await visit(t, '/');
+  const page = await visit(t, '/panel');
   await page.getByLabel('Negocio', { exact: true }).selectOption({ label: 'Studio Ámbar' });
   await page.getByRole('heading', { name: 'Laura Sánchez' }).waitFor();
   await page.getByRole('link', { name: 'Ver como cliente' }).click();
