@@ -8,6 +8,9 @@
     "node": ">=24"
   },
   "scripts": {
+    "test": "tsx scripts/test.ts",
+    "test:db": "tsx scripts/test.ts test/integrity.test.ts",
+    "test:seed": "tsx scripts/test.ts test/seed.test.ts",
     "db:start": "tsx scripts/local-db.ts start",
     "db:stop": "tsx scripts/local-db.ts stop",
     "db:validate": "prisma validate",
