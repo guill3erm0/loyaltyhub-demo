@@ -257,6 +257,29 @@ test('two simultaneous stamps are both credited', async () => {
   assert.equal(updated.rewardCycle, 1);
 });
 
+test('a concurrent stamp and redemption preserve the extra stamp in either order', async () => {
+  const original = await findCard('BRU-001');
+  const path = '/customers/' + original.id;
+  const cookie = await signIn();
+  const stamp = () => api(path + '/stamps', cookie, {});
+  const redeem = () => api(path + '/redemptions', cookie, { expectedCycle: 1 });
+  // Reach exactly eight stamps before both writers start.
+  assert.equal((await stamp()).data.card.stampBalance, 8);
+  const results = await runContended(original, stamp, redeem);
+  assert.deepEqual(
+    results.map((r) => r.status),
+    [201, 201],
+  );
+  const updated = await findCard('BRU-001');
+  assert.equal(updated.stampBalance, 1);
+  assert.equal(updated.rewardCycle, 2);
+  assert.equal(updated.movements.length, 10);
+  assert.equal(
+    updated.movements.reduce((total, m) => total + m.stampDelta, 0),
+    1,
+  );
+});
+
 test('a conflict on the partial index rolls back the card update', async () => {
   const { businessId, id: customerId } = await findCard('AMB-002');
   // Force a conflict after the balance check to exercise transaction rollback.

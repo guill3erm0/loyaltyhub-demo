@@ -19,6 +19,7 @@ async function waitForBothWriters(client: Client) {
 export async function runContended<T>(
   card: { businessId: string; id: string },
   send: () => Promise<T>,
+  sendSecond: () => Promise<T> = send,
 ) {
   const client = new Client({ connectionString: testDatabaseUrl() });
   await client.connect();
@@ -28,11 +29,12 @@ export async function runContended<T>(
       card.businessId,
       card.id,
     ]);
-    const requests = Promise.allSettled([send(), send()]);
+    const requests = Promise.allSettled([send(), sendSecond()]);
     try {
       await waitForBothWriters(client);
     } finally {
       await client.query('ROLLBACK');
+      await requests;
     }
     return (await requests).map((result) => {
       if (result.status === 'rejected') throw result.reason;
